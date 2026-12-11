@@ -5133,6 +5133,32 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(54),1);lp.setMargins(idx>0?dp(8):0,0,0,0);nav.addView(next,lp);page.addView(nav);
     }
 
+    private void addPrayerReadingNotes(JSONObject o){
+        JSONArray notes=o.optJSONArray("reading_notes");
+        if(notes==null||notes.length()==0)return;
+        LinearLayout box=card(panel());
+        for(int i=0;i<notes.length();i++){
+            JSONObject note=notes.optJSONObject(i);
+            if(note==null)continue;
+            String title=note.optString("title");
+            String body=note.optString("body");
+            if(title.isEmpty()||body.isEmpty())continue;
+            Button toggle=outline(title+"   ↓");
+            toggle.setTextSize(sz(15f));
+            toggle.setAllCaps(false);
+            toggle.setSingleLine(false);
+            toggle.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
+            lp.setMargins(0,i==0?0:dp(8),0,0);
+            box.addView(toggle,lp);
+            LinearLayout holder=newSurface(blueSoft(),17,13,1);
+            holder.setVisibility(View.GONE);
+            addParagraphs(holder,body,14.4f);
+            box.addView(holder);
+            toggle.setOnClickListener(v->toggleInline(holder,toggle,title+"   ↓",title+"   ↑"));
+        }
+    }
+
     private void addPrayerWordMap(JSONObject o){
         JSONArray words=o.optJSONArray("word_map");
         if(words==null||words.length()==0)return;
@@ -5272,6 +5298,7 @@ public class MainActivity extends Activity {
         sectionCard("Что происходит",o.optString("action"),blueSoft(),C_BLUE);
         String words=o.optString("words");
         if(!words.isEmpty())sectionCard("Фраза целиком",words,panel(),Color.rgb(112,96,134));
+        addPrayerReadingNotes(o);
         addPrayerWordMap(o);
         addPrayerMeaningDetails(o);
         addPrayerMistake(o);
