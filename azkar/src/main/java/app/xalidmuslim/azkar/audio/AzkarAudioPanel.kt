@@ -151,7 +151,7 @@ internal fun AzkarAudioPanel(current: AzkarReadingItem, items: List<AzkarReading
                     .setUri(selection.uri)
                     .setMediaMetadata(MediaMetadata.Builder()
                         .setTitle(selection.title)
-                        .setArtist(if (selection.local) "Локальная запись" else "Muhammad Jumah · OpenDua")
+                        .setArtist(selection.artist)
                         .build())
                     .build()
             })
@@ -208,6 +208,13 @@ internal fun AzkarAudioPanel(current: AzkarReadingItem, items: List<AzkarReading
                     importLauncher.launch(arrayOf("audio/*"))
                 }
             }
+            if (selected != null && !selected.local) {
+                BasicText(selected.artist + " · " + selected.attribution,
+                    style = AzkarThemeValues.typography.toolbarButton.copy(color = colors.muted))
+                AudioButton("Источник этой записи") {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(selected.sourceUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
+            }
             if (selected?.sourceNote?.isNotEmpty() == true) {
                 BasicText(selected.sourceNote, style = AzkarThemeValues.typography.toolbarButton.copy(color = colors.muted))
             }
@@ -249,7 +256,7 @@ internal fun AzkarAudioPanel(current: AzkarReadingItem, items: List<AzkarReading
             }
             BasicText("Прослушивание не изменяет счётчик чтения.",
                 style = AzkarThemeValues.typography.toolbarButton.copy(color = colors.muted))
-            BasicText("Muhammad Jumah · OpenDua · CC BY 4.0. Записи источника без изменения; сверены по текстовому каталогу, отдельная проверка на слух не проводилась.",
+            BasicText("Muhammad Jumah · OpenDua · CC BY 4.0. Aaqib Azeez · Wikimedia Commons · CC0 1.0. Записи без изменения; проверены по каталогу и названию суры, отдельная проверка на слух не проводилась.",
                 style = AzkarThemeValues.typography.toolbarButton.copy(color = colors.muted))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 AudioButton("Источник") {

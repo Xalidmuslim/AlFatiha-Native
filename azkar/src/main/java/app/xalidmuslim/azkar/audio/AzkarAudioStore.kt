@@ -14,6 +14,9 @@ internal data class AzkarAudioSelection(
     val uri: String,
     val local: Boolean,
     val sourceNote: String = "",
+    val artist: String = "Локальная запись",
+    val attribution: String = "",
+    val sourceUrl: String = "",
 )
 
 internal object AzkarAudioStore {
@@ -36,6 +39,9 @@ internal object AzkarAudioStore {
                 uri = "asset:///azkar_audio/" + it.fileName,
                 local = false,
                 sourceNote = it.sourceNote,
+                artist = it.reciter,
+                attribution = it.attribution,
+                sourceUrl = it.sourceUrl,
             )
         }
         val file = localFile(context, item)

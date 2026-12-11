@@ -89,6 +89,40 @@
       "file": "OD-101.mp3",
       "collection": 1,
       "durationSeconds": 119
+    },
+    {
+      "file": "OD-087.mp3",
+      "collection": 0,
+      "durationSeconds": 17
+    },
+    {
+      "file": "OD-090-1.mp3",
+      "collection": 0,
+      "durationSeconds": 47
+    }
+  ],
+  "directFiles": [
+    {
+      "file": "WC-112.mp3",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Chapter_112%2C_Al-Ikhlas_%28Murattal%29_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chapter_112%2C_Al-Ikhlas_%28Murattal%29_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "minBytes": 800000,
+      "maxBytes": 1300000,
+      "durationSeconds": 25,
+      "surah": "112",
+      "reciter": "Aaqib Azeez",
+      "license": "CC0 1.0"
+    },
+    {
+      "file": "WC-067.mp3",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Chapter_67%2C_Al-Mulk_%28Murattal%29_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chapter_67%2C_Al-Mulk_%28Murattal%29_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "minBytes": 8000000,
+      "maxBytes": 9500000,
+      "durationSeconds": 501,
+      "surah": "67",
+      "reciter": "Aaqib Azeez",
+      "license": "CC0 1.0"
     }
   ]
 }
