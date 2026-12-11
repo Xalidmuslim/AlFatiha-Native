@@ -635,19 +635,8 @@ internal fun AzkarReaderToolbar(
             )
         }
         AzkarToolbarButton(
-            text = when (viewMode) {
-                AzkarReaderViewMode.Cards -> if (narrow) "Список" else "☷ Список"
-                AzkarReaderViewMode.List -> if (narrow) "По одному" else "▣ По одному"
-            },
-            onClick = {
-                onViewModeChange(
-                    if (viewMode == AzkarReaderViewMode.Cards) {
-                        AzkarReaderViewMode.List
-                    } else {
-                        AzkarReaderViewMode.Cards
-                    },
-                )
-            },
+            text = if (narrow) "Список" else "☷ Список",
+            onClick = onOpenContents,
             modifier = Modifier.testTag(AzkarReadingTestTags.ViewModeToggle),
         )
     }
