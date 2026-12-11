@@ -283,14 +283,19 @@ fun AzkarReaderScreen(
         (activeIndex + 1).takeIf { it < resolvedEntries.size }
     }
 
+    // A completed item explicitly chosen from the full contents must stay readable.
+    var selectedCompletedGeneration by remember(period, controller) { mutableStateOf<Long?>(null) }
     LaunchedEffect(
         settings.hideCompleted,
+        selectedCompletedGeneration,
+        navigation.generation,
         active.item.id,
         active.currentCount,
         readerUi.activeSheet,
     ) {
         if (
             settings.hideCompleted &&
+            selectedCompletedGeneration != navigation.generation &&
             active.currentCount >= active.item.count &&
             readerUi.activeSheet == AzkarReaderSheet.None
         ) {
@@ -714,6 +719,9 @@ fun AzkarReaderScreen(
                             } else {
                                 controller.navigateTo(index)
                             }
+                            selectedCompletedGeneration = if (
+                                resolvedEntries[index].currentCount >= resolvedEntries[index].item.count
+                            ) controller.state.generation else null
                             resolvedUiController.closeSheet()
                         }
 
@@ -737,7 +745,7 @@ fun AzkarReaderScreen(
                 },
                 onViewModeChange = { mode ->
                     resolvedUiController.setViewMode(mode)
-                    resolvedUiController.closeSheet()
+                    if (mode == AzkarReaderViewMode.Cards) resolvedUiController.closeSheet()
                 },
                 onUpdateSettings = resolvedUiController::updateSettings,
             )
