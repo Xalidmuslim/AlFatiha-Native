@@ -23,3 +23,16 @@ method = activity.split("private void addPrayerReadingNotes(JSONObject o){", 1)[
 assert 'optJSONArray("reading_notes")' in method
 assert "holder.setVisibility(View.GONE);" in method and "toggleInline(holder,toggle" in method
 print("SALAWAT IBRAHIM: PASS")
+
+# Tashahhud: guard the same reusable disclosure UI and complete Ibn Masud wording.
+tashahhud = next(x for x in json.loads((root / "app/src/main/assets/prayer_secrets.json").read_text(encoding="utf-8")) if x["id"] == "tashahhud")
+assert tashahhud["words"] == "Ат-тахиййаату лилляахи вас-салаваату ват-таййибаат. Ас-саляаму ‘аляйка айюхан-набиййу ва рахматуллаахи ва баракаатух. Ас-саляаму ‘аляйнаа ва ‘аля ‘ибаадилляахис-саалихин. Ашхаду ан ля иляха илля-Ллаах, ва ашхаду анна Мухаммадан ‘абдуху ва расуулух."
+expected_arabic = "التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ."
+normalize = lambda s: " ".join(s.replace("،", "").replace(".", "").split())
+assert normalize(" ".join(w["arabic"] for w in tashahhud["word_map"])) == normalize(expected_arabic)
+assert len(tashahhud["reading_notes"]) == 2
+assert expected_arabic in tashahhud["reading_notes"][0]["body"]
+assert "Абу Ханифы" in tashahhud["reading_notes"][0]["title"]
+assert "№831" in tashahhud["reading_notes"][0]["body"]
+assert all(term in tashahhud["reading_notes"][1]["body"] for term in ("Мухаммадан", "Мухаммадаа", "Мухаммадин", "вакф"))
+print("TASHAHHUD HANAFI: PASS")
