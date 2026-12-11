@@ -38,6 +38,7 @@ jobs:
       - name: Verify content and navigation contracts
         run: |
           python3 scripts/verify_content.py
+          python3 scripts/verify_salawat_ibrahim.py
           python3 scripts/verify_compass_global_navigation.py
           python3 scripts/verify_compass_flat_cards.py
           python3 scripts/verify_compass_system_theme_card_baseline.py
