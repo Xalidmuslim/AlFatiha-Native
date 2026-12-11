@@ -89,7 +89,7 @@ class AzkarReaderUiController(
         initialSnapshot?.let { snapshot ->
             AzkarReaderUiState(
                 settings = snapshot.settings,
-                viewMode = snapshot.viewMode,
+                viewMode = AzkarReaderViewMode.Cards,
                 progressById = snapshot.progressById,
                 lastPeriod = snapshot.lastPeriod,
                 lastItemByPeriod = snapshot.lastItemByPeriod,
@@ -98,7 +98,7 @@ class AzkarReaderUiController(
             )
         } ?: AzkarReaderUiState(
             settings = initialSettings,
-            viewMode = initialViewMode,
+            viewMode = AzkarReaderViewMode.Cards,
             progressById = if (repository == null) {
                 emptyMap()
             } else {
@@ -121,7 +121,7 @@ class AzkarReaderUiController(
                         .collect { snapshot ->
                             state = state.copy(
                                 settings = snapshot.settings,
-                                viewMode = snapshot.viewMode,
+                                viewMode = AzkarReaderViewMode.Cards,
                                 progressById = snapshot.progressById,
                                 lastPeriod = snapshot.lastPeriod,
                                 lastItemByPeriod = snapshot.lastItemByPeriod,
@@ -201,9 +201,15 @@ class AzkarReaderUiController(
     }
 
     fun setViewMode(viewMode: AzkarReaderViewMode): Boolean {
-        if (state.viewMode == viewMode) return false
-        state = state.copy(viewMode = viewMode)
-        launchPersistence { repository?.saveViewMode(viewMode) }
+        // List is retained as a legacy preference/API value only.
+        // Its user-facing action now opens the numbered contents picker.
+        if (viewMode == AzkarReaderViewMode.List) {
+            openContents()
+            return true
+        }
+        if (state.viewMode == AzkarReaderViewMode.Cards) return false
+        state = state.copy(viewMode = AzkarReaderViewMode.Cards)
+        launchPersistence { repository?.saveViewMode(AzkarReaderViewMode.Cards) }
         return true
     }
 
