@@ -1,0 +1,94 @@
+{
+  "source": "https://opendua.org",
+  "datasetVersion": "0.0.5",
+  "audioVersion": "0.0.3",
+  "reciter": "Muhammad Jumah",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://opendua.org/licence/audio",
+  "archives": [
+    "https://audio.opendua.org/hisn/v0.0.3/collections/morning-and-evening.zip",
+    "https://audio.opendua.org/hisn/v0.0.3/collections/before-sleeping.zip"
+  ],
+  "files": [
+    {
+      "file": "OD-092.mp3",
+      "collection": 0,
+      "durationSeconds": 18
+    },
+    {
+      "file": "OD-093.mp3",
+      "collection": 0,
+      "durationSeconds": 18
+    },
+    {
+      "file": "OD-091.mp3",
+      "collection": 0,
+      "durationSeconds": 4
+    },
+    {
+      "file": "OD-077-1.mp3",
+      "collection": 0,
+      "durationSeconds": 78
+    },
+    {
+      "file": "OD-078-1.mp3",
+      "collection": 0,
+      "durationSeconds": 19
+    },
+    {
+      "file": "OD-078-2.mp3",
+      "collection": 0,
+      "durationSeconds": 21
+    },
+    {
+      "file": "OD-086.mp3",
+      "collection": 0,
+      "durationSeconds": 16
+    },
+    {
+      "file": "OD-088.mp3",
+      "collection": 0,
+      "durationSeconds": 24
+    },
+    {
+      "file": "OD-076.mp3",
+      "collection": 0,
+      "durationSeconds": 92
+    },
+    {
+      "file": "OD-094.mp3",
+      "collection": 0,
+      "durationSeconds": 18
+    },
+    {
+      "file": "OD-097.mp3",
+      "collection": 0,
+      "durationSeconds": 9
+    },
+    {
+      "file": "OD-083.mp3",
+      "collection": 0,
+      "durationSeconds": 14
+    },
+    {
+      "file": "OD-096.mp3",
+      "collection": 0,
+      "durationSeconds": 6
+    },
+    {
+      "file": "OD-081-1.mp3",
+      "collection": 0,
+      "durationSeconds": 23
+    },
+    {
+      "file": "OD-081-2.mp3",
+      "collection": 0,
+      "durationSeconds": 20
+    },
+    {
+      "file": "OD-101.mp3",
+      "collection": 1,
+      "durationSeconds": 119
+    }
+  ]
+}

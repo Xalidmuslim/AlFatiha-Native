@@ -164,6 +164,7 @@ fun AzkarGoldenReadingScreen(
     showNotes: Boolean = true,
     canPrevious: Boolean = state.position > 1,
     canNext: Boolean = state.position < state.total,
+    audioControls: (@Composable () -> Unit)? = null,
 ) {
     AzkarSurface(modifier = modifier.fillMaxSize().testTag(AzkarReadingTestTags.Screen)) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -220,6 +221,7 @@ fun AzkarGoldenReadingScreen(
                         onIncrementCount = {
                             onIncrementCount(state.item.id, state.item.count)
                         },
+                        audioControls = audioControls,
                     )
                 }
             }
@@ -683,6 +685,7 @@ internal fun AzkarDhikrCard(
     onOpenExplanation: () -> Unit,
     onOpenActions: () -> Unit,
     onIncrementCount: () -> Unit,
+    audioControls: (@Composable () -> Unit)? = null,
 ) {
     val item = state.item
     val colors = AzkarThemeValues.colors
@@ -793,6 +796,8 @@ internal fun AzkarDhikrCard(
                     }
                 }
             }
+
+            audioControls?.invoke()
 
             if (item.id == "muawwidhat") {
                 AzkarMuawwidhatText(

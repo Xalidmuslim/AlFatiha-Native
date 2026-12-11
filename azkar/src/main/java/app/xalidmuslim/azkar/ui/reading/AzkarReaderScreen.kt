@@ -627,6 +627,12 @@ fun AzkarReaderScreen(
                         showNotes = settings.showNotes,
                         canPrevious = previousTarget != null,
                         canNext = nextTarget != null,
+                        audioControls = {
+                            app.xalidmuslim.azkar.audio.AzkarAudioPanel(
+                                current = active.item,
+                                items = resolvedEntries.map { it.item },
+                            )
+                        },
                     )
                 }
 

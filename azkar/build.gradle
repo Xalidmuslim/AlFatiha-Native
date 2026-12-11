@@ -98,6 +98,67 @@ tasks.register('prepareAzkarFonts') {
     }
 }
 
+def azkarGeneratedAudioAssets = layout.buildDirectory.dir('generated/azkar-audio/assets').get().asFile
+def azkarAudioIndex = file('src/main/audio/opendua-index.json')
+
+tasks.register('prepareAzkarAudio') {
+    inputs.file(azkarAudioIndex)
+    outputs.dir(azkarGeneratedAudioAssets)
+    doLast {
+        def index = new groovy.json.JsonSlurper().parse(azkarAudioIndex)
+        File out = new File(azkarGeneratedAudioAssets, 'azkar_audio')
+        out.mkdirs()
+        index.files.groupBy { it.collection }.each { collection, specs ->
+            File archive = layout.buildDirectory.file("downloads/opendua-audio-v0.0.3-${collection}.zip").get().asFile
+            archive.parentFile.mkdirs()
+            if (!archive.isFile() || archive.length() < 1000L) {
+                File tmp = new File(archive.parentFile, archive.name + '.part')
+                tmp.delete()
+                def connection = new java.net.URL(index.archives[collection as int] as String).openConnection()
+                connection.connectTimeout = 20000
+                connection.readTimeout = 90000
+                try {
+                    connection.inputStream.withCloseable { input ->
+                        tmp.withOutputStream { output -> input.transferTo(output) }
+                    }
+                    if (tmp.length() < 1000L || tmp.length() > 40L * 1024 * 1024) {
+                        throw new GradleException('Invalid OpenDua archive size')
+                    }
+                    java.nio.file.Files.move(tmp.toPath(), archive.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                } finally {
+                    tmp.delete()
+                }
+            }
+            try {
+                new java.util.zip.ZipFile(archive).withCloseable { zip ->
+                    def entries = java.util.Collections.list(zip.entries())
+                    specs.each { spec ->
+                        String name = spec.file
+                        if (!(name ==~ /OD-[0-9]{3}(-[0-9]+)?\.mp3/)) throw new GradleException('Unexpected audio name: ' + name)
+                        def matches = entries.findAll { !it.directory && it.name.tokenize('/').last() == name }
+                        if (matches.size() != 1) throw new GradleException('Missing or ambiguous recording: ' + name)
+                        def entry = matches[0]
+                        if (entry.size < 1000L || entry.size > 20L * 1024 * 1024) throw new GradleException('Invalid recording size: ' + name)
+                        byte[] bytes = zip.getInputStream(entry).withCloseable { it.bytes }
+                        def crc = new java.util.zip.CRC32()
+                        crc.update(bytes)
+                        if (bytes.length != entry.size || crc.value != entry.crc) throw new GradleException('Recording CRC mismatch: ' + name)
+                        boolean id3 = bytes.length >= 3 && bytes[0] == 73 && bytes[1] == 68 && bytes[2] == 51
+                        boolean frame = bytes.length >= 2 && (bytes[0] & 255) == 255 && (bytes[1] & 224) == 224
+                        if (!id3 && !frame) throw new GradleException('Not an MP3: ' + name)
+                        new File(out, name).bytes = bytes
+                    }
+                }
+            } catch (Exception failure) {
+                archive.delete()
+                throw failure
+            }
+        }
+        new File(out, 'ATTRIBUTION.txt').setText(
+            'Recitation by Muhammad Jumah for OpenDua. Audio v0.0.3, unmodified. CC BY 4.0. https://opendua.org/licence/audio — https://opendua.org', 'UTF-8')
+    }
+}
+
 android {
     namespace 'app.xalidmuslim.azkar'
     compileSdk 36
@@ -115,6 +176,7 @@ android {
             res.srcDir azkarGeneratedFontRes
             res.srcDir azkarGeneratedIconRes
             res.srcDir heartAzkarGeneratedRes
+            assets.srcDir azkarGeneratedAudioAssets
         }
     }
 
@@ -133,6 +195,7 @@ tasks.named('preBuild').configure {
     dependsOn tasks.named('prepareAzkarFonts')
     dependsOn tasks.named('prepareAzkarIcon')
     dependsOn tasks.named('prepareHeartAzkarArt')
+    dependsOn tasks.named('prepareAzkarAudio')
 }
 
 dependencies {
@@ -145,6 +208,8 @@ dependencies {
     implementation 'androidx.core:core-ktx:1.15.0'
     implementation 'androidx.activity:activity-compose:1.10.1'
     implementation 'androidx.datastore:datastore-preferences:1.1.4'
+    implementation 'androidx.media3:media3-exoplayer:1.6.1'
+    implementation 'androidx.media3:media3-session:1.6.1'
     debugImplementation 'androidx.compose.ui:ui-tooling'
     testImplementation 'junit:junit:4.13.2'
 }
