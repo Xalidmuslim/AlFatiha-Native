@@ -22,7 +22,6 @@ def heartDesignAssets = [
     [src: file('src/main/icon/mockup_quiz.b64'), out: 'home_quiz_mockup.webp'],
     [src: file('src/main/icon/mockup_azkar.b64'), out: 'home_azkar_mockup.webp'],
     [src: file('src/main/icon/minor_shirk_home.b64'), out: 'home_minor_shirk_exact.webp'],
-    [src: file('src/main/icon/medicine_home.b64'), out: 'home_medicine_exact.webp'],
 ]
 
 tasks.register('prepareHeartDesignAssets') {
@@ -64,8 +63,8 @@ android {
         applicationId 'app.alfatiha.tafsir'
         minSdk 24
         targetSdk 36
-        versionCode 60
-        versionName '1.3.46'
+        versionCode 61
+        versionName '1.3.47'
     }
 
     signingConfigs {
@@ -234,7 +233,6 @@ android {
 dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
     implementation project(':azkar')
-    implementation project(':medicine')
     implementation 'androidx.dynamicanimation:dynamicanimation:1.1.0'
 }
 

@@ -153,7 +153,6 @@ public class MainActivity extends Activity {
         // This keeps cold-start work away from the first visible frame.
         getWindow().getDecorView().post(() -> {
             app.xalidmuslim.azkar.AzkarWarmup.preload(getApplicationContext());
-            com.xalid.meditsinaproroka.nativeapp.MedicineRuntimeWarmup.preload(getApplicationContext());
         });
     }
 
@@ -2353,7 +2352,6 @@ public class MainActivity extends Activity {
             int iconRes,String title,String sub,int tone,Runnable open){
 
         int cardTone=tone;
-        final boolean medicineTile=title!=null && title.startsWith("Медицина");
 
         int tilePad=homeTileHeightDp<=128?8:9;
         LinearLayout c=homeSurface(cardTone,20,tilePad,1);
@@ -2407,31 +2405,10 @@ public class MainActivity extends Activity {
         // titles and subtitles, keeping each pair close together.
         textBlock.setMinimumHeight(dp(homeTileHeightDp<=128?54:62));
 
-        float titleSp=medicineTile
-                ?Math.max(12.2f,homeTileTitleSp-.10f)
-                :homeTileTitleSp;
+        float titleSp=homeTileTitleSp;
         TextView t=homeText(title,titleSp,ink(),true);
         t.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
         t.setLetterSpacing(-.012f);
-
-        if(medicineTile && title!=null && title.contains("ﷺ")){
-            android.text.SpannableString styledTitle=
-                    new android.text.SpannableString(title);
-            int salawatStart=title.indexOf("ﷺ");
-            styledTitle.setSpan(
-                    new android.text.style.RelativeSizeSpan(.56f),
-                    salawatStart,
-                    salawatStart+1,
-                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            );
-            styledTitle.setSpan(
-                    new android.text.style.SuperscriptSpan(),
-                    salawatStart,
-                    salawatStart+1,
-                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            );
-            t.setText(styledTitle);
-        }
 
         t.setMinLines(1);
         t.setMaxLines(2);
@@ -4414,25 +4391,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void openMedicine(){openMedicineChapter(null,null);}
-
-    private void openMedicineChapter(String chapterId,String query){
-        try{
-            Intent i=new Intent(this,com.xalid.meditsinaproroka.nativeapp.MainActivity.class);
-            if(chapterId!=null&&!chapterId.isEmpty())i.putExtra("medicine_chapter_id",chapterId);
-            if(query!=null&&!query.trim().isEmpty())i.putExtra("medicine_search_query",query);
-            android.app.ActivityOptions options=
-                    android.app.ActivityOptions.makeCustomAnimation(
-                            this,
-                            com.xalid.meditsinaproroka.nativeapp.R.anim.section_enter,
-                            com.xalid.meditsinaproroka.nativeapp.R.anim.section_exit
-                    );
-            startActivity(i,options.toBundle());
-        }catch(Exception e){
-            toast("Не удалось открыть «Медицину Пророка ﷺ»");
-        }
-    }
-
     private void renderHadithQudsiHub(boolean push){
         clearActiveFlow();
         clear("hadithQudsiHub","",push);
@@ -6133,10 +6091,9 @@ public class MainActivity extends Activity {
             case"minorShirkCourse":renderMinorShirkCourse(parseInt(e.arg),true);break;
             case"minorShirkDaily":renderMinorShirkDaily(parseInt(e.arg),true);break;
             case"hadithQudsi":renderHadithQudsiDetail(parseInt(e.arg),true);break;
-            case"medicineChapter":openMedicineChapter(e.arg,query);break;
             default:renderHome(true);
         }
-        if(!"medicineChapter".equals(e.type))scrollToSearchMatch(query);
+        scrollToSearchMatch(query);
     }
 
     private TextView findTextInReader(View root,String query){
@@ -6175,7 +6132,7 @@ public class MainActivity extends Activity {
 
     private void renderSearch(boolean push){
         clearActiveFlow();clear("search","",push);currentSection="search";appTop();
-        header("Поиск по приложению","Единый поиск по Аль-Фатихе, «Тайнам молитвы», малому ширку, хадисам-кудси и «Медицине Пророка ﷺ».");
+        header("Поиск по приложению","Единый поиск по Аль-Фатихе, «Тайнам молитвы», малому ширку и хадисам-кудси.");
         final ArrayList<ContentSearchEntry> index=buildSearchIndex();
 
         EditText input=new EditText(this);
@@ -6195,25 +6152,6 @@ public class MainActivity extends Activity {
         renderSearchMatches(results,"",index);
         input.requestFocus();
 
-        Thread medicineIndexThread=new Thread(()->{
-            List<com.xalid.meditsinaproroka.nativeapp.MedicineSearchDocument> docs=
-                    com.xalid.meditsinaproroka.nativeapp.MedicineSearchBridge.load(getApplicationContext());
-            runOnUiThread(()->{
-                if(!"search".equals(current.type))return;
-                for(com.xalid.meditsinaproroka.nativeapp.MedicineSearchDocument doc:docs){
-                    index.add(new ContentSearchEntry(
-                            doc.getTitle(),
-                            "Медицина Пророка ﷺ",
-                            doc.getBody(),
-                            "medicineChapter",
-                            doc.getChapterId()
-                    ));
-                }
-                refresh.run();
-            });
-        },"heart-search-medicine");
-        medicineIndexThread.setDaemon(true);
-        medicineIndexThread.start();
     }
 
     private CharSequence searchHighlight(String value,String query){
@@ -8546,7 +8484,19 @@ public class MainActivity extends Activity {
         clear("settings","",push);
         currentSection="settings";
         appTop();
-        header("Настройки","Текст, оформление и анимации");
+        header("Настройки","Текст, оформление, анимации и аудио");
+
+        settingsHeading("Азкары");
+        boolean audioEnabled=prefs.getBoolean("azkar_audio_enabled",false);
+        android.widget.Switch audioSwitch=new android.widget.Switch(this);
+        audioSwitch.setText("Аудио азкаров");
+        audioSwitch.setTextColor(ink());
+        audioSwitch.setTextSize(sz(15));
+        audioSwitch.setPadding(dp(8),0,dp(8),0);
+        audioSwitch.setChecked(audioEnabled);
+        audioSwitch.setOnCheckedChangeListener((button,enabled)->prefs.edit().putBoolean("azkar_audio_enabled",enabled).apply());
+        page.addView(audioSwitch,new LinearLayout.LayoutParams(-1,dp(48)));
+        add(text("Показывать проигрыватель при чтении азкаров.",12.5f,muted(),false));
 
         settingsHeading("Размер текста");
         LinearLayout sizes=new LinearLayout(this);
@@ -9205,23 +9155,6 @@ public class MainActivity extends Activity {
         shell.addView(row3,r3p);
 
 
-        Button medicineEntry=outline("Медицина Пророка ﷺ  ·  Книга Ибн аль-Каййима");
-        // This action closes a Dialog and opens another Activity immediately.
-        // Do not leave an animated detached Button competing with that window
-        // handoff. Keep press animation on all non-transition buttons.
-        medicineEntry.setOnTouchListener(null);
-        medicineEntry.setOnClickListener(v->{
-            // Do not animate the host navigation behind the Medicine Activity
-            // launch: this transition is already handled by ActivityOptions.
-            d.setOnDismissListener(null);
-            d.dismiss();
-            openMedicine();
-        });
-        LinearLayout.LayoutParams medicineEntryLp=
-                new LinearLayout.LayoutParams(-1,dp(54));
-        medicineEntryLp.setMargins(0,dp(8),0,0);
-        shell.addView(medicineEntry,medicineEntryLp);
-
         close.setOnClickListener(v->d.dismiss());
         d.setContentView(shell);
         d.show();
@@ -9246,7 +9179,7 @@ public class MainActivity extends Activity {
     }
 
 
-    private void openSection(){if(currentSection.equals("mind"))renderMindHub(true);else if(currentSection.equals("prayerSecrets"))renderPrayerSecretsHub(true);else if(currentSection.equals("minorShirk"))renderMinorShirkHub(true);else if(currentSection.equals("medicine"))openMedicine();else if(currentSection.equals("quiz"))renderQuizCenter(true);else if(currentSection.equals("review"))renderRepeatHub(true);else if(currentSection.equals("exam"))renderExamCenter(true);else if(currentSection.equals("profile")||currentSection.equals("settings"))renderProfile(true);else if(currentSection.equals("search"))renderSearch(true);else renderHome(true);}
+    private void openSection(){if(currentSection.equals("mind"))renderMindHub(true);else if(currentSection.equals("prayerSecrets"))renderPrayerSecretsHub(true);else if(currentSection.equals("minorShirk"))renderMinorShirkHub(true);else if(currentSection.equals("quiz"))renderQuizCenter(true);else if(currentSection.equals("review"))renderRepeatHub(true);else if(currentSection.equals("exam"))renderExamCenter(true);else if(currentSection.equals("profile")||currentSection.equals("settings"))renderProfile(true);else if(currentSection.equals("search"))renderSearch(true);else renderHome(true);}
     private void goBack(){
         if(!history.isEmpty()){
             Screen s=history.pop();

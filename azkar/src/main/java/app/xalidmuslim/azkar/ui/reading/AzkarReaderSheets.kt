@@ -130,6 +130,8 @@ internal fun AzkarReaderSheetHost(
     onSelectContents: (Int) -> Unit,
     onViewModeChange: (AzkarReaderViewMode) -> Unit,
     onUpdateSettings: ((AzkarReaderSettings) -> AzkarReaderSettings) -> Unit,
+    audioEnabled: Boolean = false,
+    onAudioEnabledChange: (Boolean) -> Unit = {},
 ) {
     var lastVisibleSheet by remember { mutableStateOf(AzkarReaderSheet.None) }
     LaunchedEffect(activeSheet) {
@@ -181,6 +183,8 @@ internal fun AzkarReaderSheetHost(
                 onUpdateSettings = onUpdateSettings,
                 onViewModeChange = onViewModeChange,
                 onResetSettings = onResetSettings,
+                audioEnabled = audioEnabled,
+                onAudioEnabledChange = onAudioEnabledChange,
             )
             AzkarReaderSheet.Contents -> AzkarContentsSheet(
                 entries = entries,
@@ -914,6 +918,8 @@ private fun AzkarSettingsSheet(
     onUpdateSettings: ((AzkarReaderSettings) -> AzkarReaderSettings) -> Unit,
     onViewModeChange: (AzkarReaderViewMode) -> Unit,
     onResetSettings: () -> Unit,
+    audioEnabled: Boolean,
+    onAudioEnabledChange: (Boolean) -> Unit,
 ) {
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
     AzkarBottomSheet(
@@ -954,6 +960,12 @@ private fun AzkarSettingsSheet(
                 AzkarFontSettings(settings, onUpdateSettings)
                 AzkarSizeSettings(settings, onUpdateSettings)
                 AzkarVisibilitySettings(settings, onUpdateSettings)
+                AzkarToggleTile(
+                    text = "Аудио азкаров",
+                    checked = audioEnabled,
+                    modifier = Modifier.fillMaxWidth().testTag("azkar-setting-audio"),
+                    onClick = { onAudioEnabledChange(!audioEnabled) },
+                )
                 AzkarReadingBehaviorSettings(settings, onUpdateSettings)
                 AzkarThemeSettings(settings, onUpdateSettings)
                 AzkarOutlineButton(

@@ -11,6 +11,16 @@ import androidx.media3.session.MediaSessionService
 /** Owns playback separately from the reader and its progress counters. */
 class AzkarAudioService : MediaSessionService() {
     private var session: MediaSession? = null
+    private val prefs by lazy { getSharedPreferences("alfatiha_native", MODE_PRIVATE) }
+    private val preferenceListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "azkar_audio_enabled" && !prefs.getBoolean("azkar_audio_enabled", false)) {
+            session?.let { active ->
+                active.player.stop()
+                active.player.clearMediaItems()
+            }
+            stopSelf()
+        }
+    }
 
     @OptIn(UnstableApi::class)
     override fun onCreate() {
@@ -27,11 +37,14 @@ class AzkarAudioService : MediaSessionService() {
             setWakeMode(C.WAKE_MODE_LOCAL)
         }
         session = MediaSession.Builder(this, player).build()
+        prefs.registerOnSharedPreferenceChangeListener(preferenceListener)
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? =
+        if (prefs.getBoolean("azkar_audio_enabled", false)) session else null
 
     override fun onDestroy() {
+        prefs.unregisterOnSharedPreferenceChangeListener(preferenceListener)
         session?.let { active ->
             active.player.release()
             active.release()

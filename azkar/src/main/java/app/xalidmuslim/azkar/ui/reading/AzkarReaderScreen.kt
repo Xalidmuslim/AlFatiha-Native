@@ -186,6 +186,9 @@ fun AzkarReaderScreen(
             android.content.Context.MODE_PRIVATE,
         )
     }
+    var audioEnabled by remember(globalUiPreferences) {
+        mutableStateOf(globalUiPreferences.getBoolean("azkar_audio_enabled", false))
+    }
     var sharedThemeMode by remember(globalUiPreferences) {
         mutableStateOf(readHostAzkarThemeMode(globalUiPreferences))
     }
@@ -195,6 +198,9 @@ fun AzkarReaderScreen(
     DisposableEffect(globalUiPreferences) {
         val listener =
             android.content.SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
+                if (key == "azkar_audio_enabled") {
+                    audioEnabled = prefs.getBoolean("azkar_audio_enabled", false)
+                }
                 if (key == "theme_mode" || key == "dark") {
                     sharedThemeMode = readHostAzkarThemeMode(prefs)
                 }
@@ -627,12 +633,12 @@ fun AzkarReaderScreen(
                         showNotes = settings.showNotes,
                         canPrevious = previousTarget != null,
                         canNext = nextTarget != null,
-                        audioControls = {
+                        audioControls = if (audioEnabled) { {
                             app.xalidmuslim.azkar.audio.AzkarAudioPanel(
                                 current = active.item,
                                 items = resolvedEntries.map { it.item },
                             )
-                        },
+                        } } else null,
                     )
                 }
 
@@ -754,6 +760,11 @@ fun AzkarReaderScreen(
                     if (mode == AzkarReaderViewMode.Cards) resolvedUiController.closeSheet()
                 },
                 onUpdateSettings = resolvedUiController::updateSettings,
+                audioEnabled = audioEnabled,
+                onAudioEnabledChange = { enabled ->
+                    audioEnabled = enabled
+                    globalUiPreferences.edit().putBoolean("azkar_audio_enabled", enabled).apply()
+                },
             )
         }
     }
